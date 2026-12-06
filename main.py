@@ -2,6 +2,8 @@
 from bst import PackageBST
 from linked_list import VehicleLinkedList
 from models import Package, Vehicle
+from requests.request_manager import RequestManager
+from dispatch_engine import DispatchEngine
 
 
 def test_bst():
@@ -100,6 +102,117 @@ def test_vehicle_list():
     print("\nVehicle Linked List tests completed!")
 
 
+def test_request_manager():
+    print("\n========== REQUEST MANAGER TESTS ==========")
+
+    manager = RequestManager()
+
+    package1 = Package("P101", "Building A")
+    package2 = Package("P102", "Building B")
+
+    print("\n1. Add routine requests:")
+
+    manager.add_routine("R01", package1)
+    manager.add_routine("R02", package2)
+
+    print("Routine requests added!")
+
+    print("\n2. Add emergency requests:")
+
+    manager.add_emergency("E01", "Hospital", 5)
+    manager.add_emergency("E02", "Library", 3)
+
+    print("Emergency requests added!")
+
+    print("\n3. Display all requests:")
+    manager.display_requests()
+
+    print("\n4. Find a request:")
+
+    result = manager.find("R01")
+
+    if result:
+        print("Request found:", result.request_id)
+        print("Destination:", result.destination)
+
+    print("\n5. Cancel a pending request:")
+
+    cancelled = manager.cancel("R02")
+    print("Cancelled:", cancelled.request_id)
+    print("New state:", cancelled.state)
+
+    print("\n6. Assign an emergency request:")
+
+    assigned = manager.mark_assigned("E01", "V01")
+    print("Assigned request:", assigned.request_id)
+    print("Assigned vehicle:", assigned.assigned_vehicle_id)
+    print("New state:", assigned.state)
+
+    print("\n7. Complete the assigned request:")
+
+    completed = manager.complete("E01")
+    print("Completed request:", completed.request_id)
+    print("New state:", completed.state)
+
+    print("\n8. Display pending requests:")
+    manager.display_pending()
+
+    print("\n9. Display all requests:")
+    manager.display_requests()
+
+    print("\nRequest Manager tests completed!")
+
+
+def test_automatic_dispatch():
+    print("\n========== AUTOMATIC DISPATCH TESTS ==========")
+
+    manager = RequestManager()
+    vehicles = VehicleLinkedList()
+
+    vehicles.insert(Vehicle("V01", 5, "Building A"))
+    vehicles.insert(Vehicle("V02", 3, "Building B"))
+
+    package1 = Package("P101", "Building C")
+    package2 = Package("P102", "Building D")
+
+    manager.add_routine("R01", package1)
+    manager.add_routine("R02", package2)
+
+    manager.add_emergency("E01", "Hospital", 5)
+    manager.add_emergency("E02", "Library", 3)
+
+    engine = DispatchEngine(manager, vehicles)
+
+    print("\n1. Dispatch highest-priority emergency:")
+    engine.dispatch_next()
+
+    print("\n2. Dispatch second emergency:")
+    engine.dispatch_next()
+
+    print("\n3. Try dispatching when all vehicles are busy:")
+    engine.dispatch_next()
+
+    print("\n4. Complete the first emergency:")
+    engine.complete_request("E01")
+
+    print("\n5. Dispatch first routine request:")
+    engine.dispatch_next()
+
+    print("\n6. Complete the first routine request:")
+    engine.complete_request("R01")
+
+    print("\n7. Dispatch second routine request:")
+    engine.dispatch_next()
+
+    print("\n8. Final request statuses:")
+    manager.display_requests()
+
+    print("\n9. Final vehicle information:")
+    vehicles.display_forward()
+
+    print("\nAutomatic Dispatch tests completed!")
+
+
 def main():
     print("==============================")
     print(" CAMPUS LOGISTICS DISPATCH")
@@ -107,6 +220,8 @@ def main():
 
     test_bst()
     test_vehicle_list()
+    test_request_manager()
+    test_automatic_dispatch()
 
     print("\nAll tests completed!")
 

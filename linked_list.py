@@ -41,6 +41,22 @@ class VehicleLinkedList:
 
         return None
 
+    def find_available(self, required_capacity=1):
+        current = self.head
+
+        while current is not None:
+            vehicle = current.vehicle
+
+            if (
+                vehicle.status == "AVAILABLE"
+                and vehicle.capacity >= required_capacity
+            ):
+                return vehicle
+
+            current = current.next
+
+        return None
+
     def update_status(self, vehicle_id, new_status):
         vehicle = self.find(vehicle_id)
 
