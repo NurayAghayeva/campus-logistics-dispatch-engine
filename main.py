@@ -1,4 +1,5 @@
 
+from audit_log import AuditLog
 from bst import PackageBST
 from linked_list import VehicleLinkedList
 from models import Package, Vehicle
@@ -220,7 +221,10 @@ def test_logistics_system():
     package_tree = PackageBST()
     manager = RequestManager()
 
-    system = LogisticsSystem(package_tree, manager)
+    # Create one shared audit log
+    audit_log = AuditLog()
+
+    system = LogisticsSystem(package_tree, manager, audit_log)
 
     package1 = Package("P201", "Building A")
     package2 = Package("P202", "Building B")
@@ -235,6 +239,8 @@ def test_logistics_system():
     print("\n2. Create a routine request:")
 
     manager.add_routine("R201", package1)
+    audit_log.append("COMMAND", "Created routine request R201")
+
     print("Request R201 created.")
 
     print("\n3. Try deleting a package with a pending request:")
@@ -248,6 +254,7 @@ def test_logistics_system():
     print("\n5. Assign the pending request:")
 
     manager.mark_assigned("R201", "V01")
+    audit_log.append("DISPATCH", "Request R201 assigned to vehicle V01")
 
     print("\n6. Try deleting a package with an assigned request:")
 
@@ -256,10 +263,17 @@ def test_logistics_system():
     print("\n7. Complete the request:")
 
     manager.complete("R201")
+    audit_log.append("COMPLETION", "Request R201 completed")
 
     print("\n8. Delete the package after request completion:")
 
     print("Delete P201:", system.delete_package("P201"))
+
+    print("\n9. Display audit log:")
+
+    system.display_audit_log()
+
+    print("\nTotal recorded events:", audit_log.get_size())
 
     print("\nLogistics System tests completed!")
 
