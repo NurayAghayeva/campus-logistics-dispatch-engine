@@ -4,6 +4,7 @@ from linked_list import VehicleLinkedList
 from models import Package, Vehicle
 from requests.request_manager import RequestManager
 from dispatch_engine import DispatchEngine
+from logistics_system import LogisticsSystem
 
 
 def test_bst():
@@ -172,8 +173,8 @@ def test_automatic_dispatch():
     vehicles.insert(Vehicle("V01", 5, "Building A"))
     vehicles.insert(Vehicle("V02", 3, "Building B"))
 
-    package1 = Package("P101", "Building C")
-    package2 = Package("P102", "Building D")
+    package1 = Package("P301", "Building C")
+    package2 = Package("P302", "Building D")
 
     manager.add_routine("R01", package1)
     manager.add_routine("R02", package2)
@@ -213,6 +214,56 @@ def test_automatic_dispatch():
     print("\nAutomatic Dispatch tests completed!")
 
 
+def test_logistics_system():
+    print("\n========== LOGISTICS SYSTEM TESTS ==========")
+
+    package_tree = PackageBST()
+    manager = RequestManager()
+
+    system = LogisticsSystem(package_tree, manager)
+
+    package1 = Package("P201", "Building A")
+    package2 = Package("P202", "Building B")
+
+    print("\n1. Add packages:")
+
+    system.add_package(package1)
+    system.add_package(package2)
+
+    print("Packages added successfully!")
+
+    print("\n2. Create a routine request:")
+
+    manager.add_routine("R201", package1)
+    print("Request R201 created.")
+
+    print("\n3. Try deleting a package with a pending request:")
+
+    print("Delete P201:", system.delete_package("P201"))
+
+    print("\n4. Delete a package without an active request:")
+
+    print("Delete P202:", system.delete_package("P202"))
+
+    print("\n5. Assign the pending request:")
+
+    manager.mark_assigned("R201", "V01")
+
+    print("\n6. Try deleting a package with an assigned request:")
+
+    print("Delete P201:", system.delete_package("P201"))
+
+    print("\n7. Complete the request:")
+
+    manager.complete("R201")
+
+    print("\n8. Delete the package after request completion:")
+
+    print("Delete P201:", system.delete_package("P201"))
+
+    print("\nLogistics System tests completed!")
+
+
 def main():
     print("==============================")
     print(" CAMPUS LOGISTICS DISPATCH")
@@ -222,6 +273,7 @@ def main():
     test_vehicle_list()
     test_request_manager()
     test_automatic_dispatch()
+    test_logistics_system()
 
     print("\nAll tests completed!")
 
