@@ -45,8 +45,11 @@ class RoutineQueue:
     def peek(self):
         if self.is_empty():
             return None
-
         return self.front_node.request
+
+    def front(self):
+        """Return the first queued request without removing it."""
+        return self.peek()
 
     def remove(self, request_id):
         current = self.front_node
