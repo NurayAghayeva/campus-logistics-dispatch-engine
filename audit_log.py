@@ -1,3 +1,5 @@
+"""Append-only chronological audit log implemented as a doubly linked list."""
+
 
 class AuditLogNode:
     def __init__(self, event_number, event_type, description):
@@ -15,42 +17,52 @@ class AuditLog:
         self.event_count = 0
 
     def append(self, event_type, description):
+        if not isinstance(event_type, str) or not event_type.strip():
+            raise ValueError("Event type cannot be empty.")
+        if not isinstance(description, str) or not description.strip():
+            raise ValueError("Event description cannot be empty.")
+
         self.event_count += 1
-
-        new_node = AuditLogNode(
-            self.event_count,
-            event_type,
-            description
-        )
-
-        if self.head is None:
-            self.head = new_node
-            self.tail = new_node
+        node = AuditLogNode(self.event_count, event_type.strip().upper(), description.strip())
+        if self.tail is None:
+            self.head = self.tail = node
         else:
-            new_node.prev = self.tail
-            self.tail.next = new_node
-            self.tail = new_node
+            node.prev = self.tail
+            self.tail.next = node
+            self.tail = node
+        return node
 
-        return new_node
-
-    def display(self):
-        print("\n========== AUDIT LOG ==========")
-
-        if self.head is None:
-            print("Audit log is empty.")
-            return
-
+    def get_all(self):
+        events = []
         current = self.head
-
         while current is not None:
-            print(
-                f"Event #{current.event_number} | "
-                f"{current.event_type} | "
-                f"{current.description}"
-            )
+            events.append(current)
             current = current.next
-
-        print("========== END OF LOG ==========")
+        return events
 
     def get_size(self):
         return self.event_count
+
+    def validate_integrity(self):
+        """Return True when forward/backward links and event numbers are consistent."""
+        count = 0
+        previous = None
+        current = self.head
+        while current is not None:
+            if current.prev is not previous:
+                return False
+            count += 1
+            if current.event_number != count:
+                return False
+            previous = current
+            current = current.next
+        return previous is self.tail and count == self.event_count
+
+    def display(self):
+        print("\n========== AUDIT LOG ==========")
+        if self.head is None:
+            print("Audit log is empty.")
+        else:
+            for event in self.get_all():
+                print(f"Event #{event.event_number} | {event.event_type} | {event.description}")
+        print("========== END OF LOG ==========")
