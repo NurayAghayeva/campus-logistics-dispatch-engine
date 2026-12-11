@@ -1,0 +1,17 @@
+{
+  "vertices": ["A", "B", "C", "D", "X"],
+  "roads": [
+    ["A", "B", 2],
+    ["B", "C", 3],
+    ["A", "C", 8],
+    ["C", "D", 2],
+    ["B", "D", 7]
+  ],
+  "packages": [
+    {"package_id": "P1", "destination": "C"},
+    {"package_id": "P2", "destination": "D"}
+  ],
+  "vehicles": [
+    {"vehicle_id": "V1", "capacity": 5, "location": "A", "capabilities": ["ROUTINE", "EMERGENCY"]}
+  ]
+}
