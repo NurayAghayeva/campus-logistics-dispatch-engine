@@ -1,5 +1,4 @@
-
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass
@@ -14,3 +13,4 @@ class Vehicle:
     capacity: int
     current_location: str
     status: str = "AVAILABLE"
+    capabilities: set = field(default_factory=set)
