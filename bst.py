@@ -52,41 +52,42 @@ class PackageBST:
         return None
 
     def delete(self, package_id):
-        if self.find(package_id) is None:
+        """Delete a package without recursion, even for a highly skewed tree."""
+        parent = None
+        current = self.root
+
+        while current is not None and current.package.package_id != package_id:
+            parent = current
+            if package_id < current.package.package_id:
+                current = current.left
+            else:
+                current = current.right
+
+        if current is None:
             return False
 
-        self.root = self._delete_recursive(self.root, package_id)
-        return True
+        if current.left is not None and current.right is not None:
+            successor_parent = current
+            successor = current.right
+            while successor.left is not None:
+                successor_parent = successor
+                successor = successor.left
+            current.package = successor.package
+            child = successor.right
+            if successor_parent.left is successor:
+                successor_parent.left = child
+            else:
+                successor_parent.right = child
+            return True
 
-    def _delete_recursive(self, node, package_id):
-        if node is None:
-            return None
-
-        if package_id < node.package.package_id:
-            node.left = self._delete_recursive(node.left, package_id)
-
-        elif package_id > node.package.package_id:
-            node.right = self._delete_recursive(node.right, package_id)
-
+        child = current.left if current.left is not None else current.right
+        if parent is None:
+            self.root = child
+        elif parent.left is current:
+            parent.left = child
         else:
-      
-            if node.left is None and node.right is None:
-                return None
-
-
-            elif node.left is None:
-                return node.right
-
-            elif node.right is None:
-                return node.left
-
-            successor = self._find_min(node.right)
-            node.package = successor.package
-            node.right = self._delete_recursive(
-                node.right, successor.package.package_id
-            )
-
-        return node
+            parent.right = child
+        return True
 
     def _find_min(self, node):
         current = node
